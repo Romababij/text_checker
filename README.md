@@ -1,4 +1,4 @@
-# AutoDoc Multilingual Content Validator
+# Multilingual Content Validator
 
 Streamlit app for validating multilingual automotive article content in Excel files.
 
