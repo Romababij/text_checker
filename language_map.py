@@ -29,7 +29,6 @@ CYRILLIC_LOCALES = frozenset({"uk_UA", "bg_BG", "ru_RU"})
 GREEK_LOCALES = frozenset({"el_GR"})
 
 LANG_CODE_MAP: dict[str, str] = {
-    "ATD_EN": "en_GB",
     "EN_GB": "en_GB",
     "EN-GB": "en_GB",
     "GB": "en_GB",

@@ -1,9 +1,9 @@
 """
-Multilingual content validator for AutoDoc Excel articles.
+Multilingual content validator for Excel articles.
 
 Layer 1 — Unicode script blocks + Cyrillic/Latin homoglyphs
 Layer 2 — Target-language spellcheck, cross-language hits, optional Lingua mismatch
-Layer 3 — US vs British English for en_GB / ATD_EN / EN
+Layer 3 — US vs British English for en_GB / EN
 """
 
 from __future__ import annotations

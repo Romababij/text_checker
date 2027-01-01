@@ -1,22 +1,34 @@
 # Multilingual Content Validator
 
-Streamlit app for validating multilingual automotive article content in Excel files.
+Инструмент для SEO-специалистов и контент-команд: проверяет тексты в Excel и находит слова, которые не относятся к языку страницы.
 
-## Validation layers
+Когда описания, карточки товаров или статьи готовят сразу на несколько рынков, в текст часто попадают чужие слова, смесь языков, опечатки и «похожие» буквы из другого алфавита. Такой контент хуже читается, выглядит неаккуратно и мешает локальному SEO. Приложение загружает таблицу, сверяет каждую строку с указанным языком и показывает, где текст нужно поправить.
 
-| Layer | Check |
-|-------|--------|
-| **L1** | Forbidden Unicode scripts + Cyrillic/Latin homoglyphs |
-| **L2** | Target-language spelling (pyspellchecker), cross-language hits, optional Lingua mismatch |
-| **L3** | US English terms in British locales (`ATD_EN`, `EN_GB`, `EN`) |
+## Для чего это нужно
 
-Whitelists ignore HTML/placeholders, SKUs/part numbers, and a base list of brands/OE terms (`whitelists.py` — extend as needed).
+- проверить, что немецкий, нидерландский, французский и другие тексты действительно написаны на своём языке;
+- поймать английские или иные вставки в локализованном SEO-контенте;
+- найти опечатки и слова, которых нет в словаре целевого языка;
+- отследить кириллицу, греческие и другие чужие символы, а также буквы-двойники вроде кириллической «а» внутри латинского слова;
+- для британского английского отдельно отметить американские написания (`tires`, `center` и т.п.).
 
-## Requirements
+На вход подаётся `.xlsx` с колонкой языка и колонкой текста. На выходе — список проблемных строк, подсветка в Excel и CSV-отчёт.
 
-- Python 3.10+
+## Что проверяется
 
-## Setup
+| Слой | Проверка |
+|------|----------|
+| **L1** | Чужой алфавит и буквы-двойники (например, кириллица в латинском тексте) |
+| **L2** | Орфография целевого языка, слова из другого языка, при необходимости — несовпадение языка по Lingua |
+| **L3** | Американские формы в британском английском (`EN_GB`, `EN`) |
+
+Служебные фрагменты не считаются ошибкой: HTML, плейсхолдеры, артикулы, короткие обозначения и базовый список брендов. Список можно расширить в `whitelists.py`.
+
+## Требования
+
+- Python 3.9+
+
+## Установка
 
 ```bash
 python -m venv .venv
@@ -24,25 +36,27 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-## Run
+## Запуск
 
 ```bash
 streamlit run app.py
 ```
 
-## Tests
+Откройте адрес из терминала, обычно http://localhost:8501, загрузите Excel и запустите проверку.
+
+## Тесты
 
 ```bash
-pytest tests/test_smoke.py -q
+PYTHONPATH=. pytest tests/test_smoke.py -q
 ```
 
-## Project layout
+## Структура проекта
 
 ```
-app.py              # Streamlit UI
-validator.py        # ContentValidator (L1–L3)
-language_map.py     # Language code → locale
-whitelists.py       # Brands, OE terms, GB/US word lists
+app.py              # интерфейс Streamlit
+validator.py        # проверки L1–L3
+language_map.py     # коды языка → локаль
+whitelists.py       # бренды, технические термины, списки GB/US
 tests/test_smoke.py
 ```
 
@@ -50,11 +64,9 @@ tests/test_smoke.py
 
 https://github.com/Romababij/text_checker
 
-## Accuracy limits & Hunspell path
+## Ограничения точности
 
-- **pyspellchecker** ships American English, not Hunspell `en_GB`. British forms are whitelisted; US forms are flagged in L3. Proper `en_GB` coverage: add [Hunspell](https://github.com/wooorm/dictionaries) `en-GB` via `spylls` / `cyhunspell` and replace the L2 backend for `en_GB`.
-- **NL, SV, PL, EL** have no bundled pyspellchecker dictionary — L2 uses cross-language detection only (weaker; more false negatives/positives).
-- **Lingua** on short snippets may skip or mis-detect; L2 treats it as optional signal.
-- Domain terms not in whitelist may appear as unknown words until you extend `whitelists.py` or Hunspell custom `.dic`.
-
-Recommended upgrade: per-locale Hunspell dictionaries in `dictionaries/` and a small adapter in `validator.py` calling Hunspell when a `.dic` exists for the locale.
+- **pyspellchecker** использует американский английский, а не Hunspell `en_GB`. Британские формы внесены в whitelist, американские ловятся на L3.
+- Для **NL, SV, PL, EL** нет встроенного словаря pyspellchecker: L2 опирается на поиск слов из других языков, поэтому возможны пропуски и ложные срабатывания.
+- **Lingua** на коротких фрагментах может ошибаться, поэтому это дополнительный, а не единственный сигнал.
+- Узкие отраслевые термины лучше сразу добавить в `whitelists.py`.

@@ -1,4 +1,4 @@
-"""AutoDoc multilingual Excel content validator — Streamlit UI."""
+"""Multilingual Excel content validator — Streamlit UI."""
 
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ from validator import (
 )
 
 st.set_page_config(
-    page_title="AutoDoc Content Validator",
+    page_title="Content Validator",
     page_icon="🛡️",
     layout="wide",
 )
@@ -80,7 +80,7 @@ def export_validated_excel(
 
 
 def main() -> None:
-    st.title("AutoDoc — Multilingual Content Validator")
+    st.title("Multilingual Content Validator")
     st.caption("L1 script/homoglyphs · L2 spelling & Lingua · L3 US vs British English")
 
     uploaded = st.file_uploader("Excel file (.xlsx)", type=["xlsx"])

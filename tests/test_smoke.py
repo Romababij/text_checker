@@ -12,7 +12,7 @@ def test_nl_flags_english_word():
 
 def test_gb_flags_us_spelling():
     v = ContentValidator()
-    r = v.validate_row(3, "ATD_EN", "Check your tires and center colour.")
+    r = v.validate_row(3, "EN_GB", "Check your tires and center colour.")
     assert r.l3_detail
     assert "tires" in r.l3_detail.lower() or "center" in r.l3_detail.lower()
 

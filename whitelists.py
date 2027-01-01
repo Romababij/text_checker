@@ -44,8 +44,6 @@ AUTO_BRANDS = frozenset(
         "DAF",
         "Iveco",
         "Scania",
-        "AutoDoc",
-        "Autodoc",
     )
 )
 
