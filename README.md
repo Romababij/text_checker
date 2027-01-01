@@ -1,34 +1,34 @@
 # Multilingual Content Validator
 
-Инструмент для SEO-специалистов и контент-команд: проверяет тексты в Excel и находит слова, которые не относятся к языку страницы.
+A tool for SEO specialists and content teams. It checks Excel copy and finds words that do not belong to the page language.
 
-Когда описания, карточки товаров или статьи готовят сразу на несколько рынков, в текст часто попадают чужие слова, смесь языков, опечатки и «похожие» буквы из другого алфавита. Такой контент хуже читается, выглядит неаккуратно и мешает локальному SEO. Приложение загружает таблицу, сверяет каждую строку с указанным языком и показывает, где текст нужно поправить.
+When product descriptions, category pages, or articles are prepared for several markets, foreign words, mixed languages, typos, and look-alike letters from another alphabet often slip in. That copy is harder to read, looks unfinished, and hurts local SEO. Upload a spreadsheet, and the app checks every row against the declared language and shows what needs to be fixed.
 
-## Для чего это нужно
+## What it is for
 
-- проверить, что немецкий, нидерландский, французский и другие тексты действительно написаны на своём языке;
-- поймать английские или иные вставки в локализованном SEO-контенте;
-- найти опечатки и слова, которых нет в словаре целевого языка;
-- отследить кириллицу, греческие и другие чужие символы, а также буквы-двойники вроде кириллической «а» внутри латинского слова;
-- для британского английского отдельно отметить американские написания (`tires`, `center` и т.п.).
+- Confirm that German, Dutch, French, and other texts are actually written in the target language
+- Catch English or other insertions in localized SEO content
+- Find typos and words missing from the target-language dictionary
+- Detect Cyrillic, Greek, and other unexpected scripts, plus look-alike letters such as a Cyrillic “а” inside a Latin word
+- Flag American spellings in British English (`tires`, `center`, and similar)
 
-На вход подаётся `.xlsx` с колонкой языка и колонкой текста. На выходе — список проблемных строк, подсветка в Excel и CSV-отчёт.
+Input is an `.xlsx` file with a language column and a text column. Output is a list of problem rows, highlighted cells in Excel, and a CSV report.
 
-## Что проверяется
+## What is checked
 
-| Слой | Проверка |
-|------|----------|
-| **L1** | Чужой алфавит и буквы-двойники (например, кириллица в латинском тексте) |
-| **L2** | Орфография целевого языка, слова из другого языка, при необходимости — несовпадение языка по Lingua |
-| **L3** | Американские формы в британском английском (`EN_GB`, `EN`) |
+| Layer | Check |
+|-------|--------|
+| **L1** | Unexpected scripts and look-alike letters, for example Cyrillic in Latin text |
+| **L2** | Target-language spelling, words from another language, and optional Lingua language mismatch |
+| **L3** | American forms in British English (`EN_GB`, `EN`) |
 
-Служебные фрагменты не считаются ошибкой: HTML, плейсхолдеры, артикулы, короткие обозначения и базовый список брендов. Список можно расширить в `whitelists.py`.
+HTML, placeholders, SKUs, short codes, and a base brand list are ignored. Extend that list in `whitelists.py`.
 
-## Требования
+## Requirements
 
 - Python 3.9+
 
-## Установка
+## Setup
 
 ```bash
 python -m venv .venv
@@ -36,27 +36,27 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-## Запуск
+## Run
 
 ```bash
 streamlit run app.py
 ```
 
-Откройте адрес из терминала, обычно http://localhost:8501, загрузите Excel и запустите проверку.
+Open the URL from the terminal, usually http://localhost:8501, upload the Excel file, and run validation.
 
-## Тесты
+## Tests
 
 ```bash
 PYTHONPATH=. pytest tests/test_smoke.py -q
 ```
 
-## Структура проекта
+## Project layout
 
 ```
-app.py              # интерфейс Streamlit
-validator.py        # проверки L1–L3
-language_map.py     # коды языка → локаль
-whitelists.py       # бренды, технические термины, списки GB/US
+app.py              # Streamlit UI
+validator.py        # L1–L3 checks
+language_map.py     # language codes → locale
+whitelists.py       # brands, technical terms, GB/US word lists
 tests/test_smoke.py
 ```
 
@@ -64,9 +64,9 @@ tests/test_smoke.py
 
 https://github.com/Romababij/text_checker
 
-## Ограничения точности
+## Accuracy limits
 
-- **pyspellchecker** использует американский английский, а не Hunspell `en_GB`. Британские формы внесены в whitelist, американские ловятся на L3.
-- Для **NL, SV, PL, EL** нет встроенного словаря pyspellchecker: L2 опирается на поиск слов из других языков, поэтому возможны пропуски и ложные срабатывания.
-- **Lingua** на коротких фрагментах может ошибаться, поэтому это дополнительный, а не единственный сигнал.
-- Узкие отраслевые термины лучше сразу добавить в `whitelists.py`.
+- **pyspellchecker** uses American English, not Hunspell `en_GB`. British forms are whitelisted; American forms are flagged in L3.
+- **NL, SV, PL, EL** have no bundled pyspellchecker dictionary, so L2 relies on cross-language hits and can miss issues or raise false positives.
+- **Lingua** can mis-detect short snippets, so it is an extra signal rather than the only one.
+- Domain-specific terms should be added to `whitelists.py`.
